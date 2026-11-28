@@ -17,7 +17,7 @@ if "DOCUFORGE_SILENT_VIDEO" not in source:
         raise SystemExit("Unsupported upstream engine version: path import marker not found.")
     source = source.replace(
         import_line,
-        import_line + "\\nimport { execFileSync } from 'node:child_process';",
+        import_line + "\nimport { execFileSync } from 'node:child_process';",
         1,
     )
     marker = """    jobStore.set(jobId, {
