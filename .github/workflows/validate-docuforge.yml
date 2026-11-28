@@ -21,14 +21,17 @@ jobs:
           bash -n scripts/sync-studio.sh
           bash -n scripts/doctor.sh
           bash -n scripts/run-documentary.sh
+          bash -n scripts/start-docuforge.sh
       - name: Validate JSON configuration
         run: |
           python -m json.tool config/docuforge.json >/dev/null
           python -m json.tool config/docuforge-job.json >/dev/null
       - name: Run policy tests
         run: python -m unittest discover -s tests -v
-      - name: Compile MP4 verifier
-        run: python -m py_compile scripts/verify-mp4.py
+      - name: Compile Python utilities
+        run: |
+          python -m py_compile scripts/verify-mp4.py
+          python -m py_compile scripts/patch-engine-silent.py
 
   upstream-engine-compatibility:
     runs-on: ubuntu-latest
@@ -45,8 +48,10 @@ jobs:
       - name: Install upstream dependencies
         working-directory: engine
         run: npm ci
+      - name: Apply DocuForge silent-output patch
+        run: python scripts/patch-engine-silent.py engine
       - name: Check DocuForge browser JavaScript syntax
         run: node --check web/app.js
-      - name: Typecheck upstream engine
+      - name: Typecheck patched upstream engine
         working-directory: engine
         run: npm run build
