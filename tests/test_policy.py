@@ -33,6 +33,23 @@ class DocuForgePolicyTests(unittest.TestCase):
         self.assertIn('npm ci', installer)
         self.assertIn('pip install -r requirements.txt', installer)
 
+
+    def test_web_studio_uses_real_engine_api_and_disables_music(self):
+        html = (ROOT / "web/index.html").read_text(encoding="utf-8")
+        app = (ROOT / "web/app.js").read_text(encoding="utf-8")
+        self.assertIn('<script src="/docuforge.js" defer></script>', html)
+        self.assertIn("/api/health", app)
+        self.assertIn("/api/jobs", app)
+        self.assertIn("backgroundMusic: ''", app)
+        self.assertIn("musicVolume: 0", app)
+
+    def test_studio_sync_script_copies_both_assets(self):
+        sync = (ROOT / "scripts/sync-studio.sh").read_text(encoding="utf-8")
+        self.assertIn("web/index.html", sync)
+        self.assertIn("web/app.js", sync)
+        self.assertIn("docuforge.html", sync)
+        self.assertIn("docuforge.js", sync)
+
     def test_generated_runtime_files_are_ignored(self):
         ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
         for entry in ("/engine/", "/output/", ".env", ".netlify/", ".venv/"):
