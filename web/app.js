@@ -45,11 +45,12 @@
         const videoUrl = job.videoUrl || job.watchUrl || job.downloadUrl;
         if (videoUrl) {
           $('result').hidden = false;
+          $('preview').muted = true;
           $('preview').src = videoUrl;
           $('download').href = job.downloadUrl || videoUrl;
           $('download').textContent = 'تحميل الفيلم النهائي MP4';
         }
-        setStatus('اكتمل التصدير. تم إنشاء ملف الفيديو بواسطة محرك الإنتاج. راجع المعاينة ثم حمّل MP4.');
+        setStatus('اكتمل إنتاج الفيديو الصامت. تمت إزالة المسار الصوتي من ملف MP4. راجع المعاينة ثم حمّل الفيديو لإضافة صوتك لاحقاً.');
         return true;
       } else if (job.status === 'failed' || job.status === 'cancelled') {
         clearInterval(pollHandle);
@@ -80,13 +81,11 @@
           title, script,
           orientation: $('format').value.includes('عمودي') ? 'portrait' : 'landscape',
           language: 'arabic',
-          voice: 'en-US-GuyNeural',
           backgroundMusic: '',
           musicVolume: 0,
-          showText: true,
+          showText: false,
           skipReview: true,
-          exportCaptions: true,
-          captionMode: 'sentence'
+          exportCaptions: false
         })
       });
       const job = accepted.data || accepted;
