@@ -1,0 +1,42 @@
+{
+  "product": "DocuForge",
+  "profile": "documentary",
+  "output": {
+    "orientation": "landscape",
+    "aspectRatio": "16:9",
+    "container": "mp4",
+    "videoCodec": "h264",
+    "audioCodec": "aac"
+  },
+  "audio": {
+    "backgroundMusic": false,
+    "instrumentalMusic": false,
+    "naturalSoundEffects": true,
+    "voiceover": true
+  },
+  "subtitles": {
+    "enabled": true,
+    "primaryLanguage": "ar",
+    "burnIn": true,
+    "sidecarFormats": [
+      "srt"
+    ]
+  },
+  "media": {
+    "preferRealFootage": true,
+    "requireSourceUrl": true,
+    "requireLicenseMetadata": true,
+    "rejectUnknownLicense": true,
+    "allowSyntheticPlaceholder": false
+  },
+  "quality": {
+    "requireMp4File": true,
+    "requireFfprobe": true,
+    "requireAudioStream": true,
+    "requireVideoStream": true,
+    "requireSubtitleSyncCheck": true
+  },
+  "providers": {
+    "paidApiRequired": false
+  }
+}
