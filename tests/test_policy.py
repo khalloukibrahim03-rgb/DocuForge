@@ -1,0 +1,28 @@
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class DocuForgePolicyTests(unittest.TestCase):
+    def test_documentary_profile_is_landscape(self):
+        cfg = json.loads((ROOT / "config/docuforge-job.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["orientation"], "landscape")
+        self.assertEqual(cfg["aspect"], "16:9")
+        self.assertEqual(cfg["format"], "landscape")
+
+    def test_music_is_disabled_by_runtime_scripts(self):
+        bootstrap = (ROOT / "scripts/bootstrap-engine.sh").read_text(encoding="utf-8")
+        runner = (ROOT / "scripts/run-documentary.sh").read_text(encoding="utf-8")
+        for script in (bootstrap, runner):
+            self.assertIn("MUSIC_ENABLED=false", script)
+            self.assertIn("AUTO_FREE_MUSIC=false", script)
+
+    def test_natural_sfx_and_arabic_subtitles_are_requested(self):
+        cfg = json.loads((ROOT / "config/docuforge-job.json").read_text(encoding="utf-8"))
+        self.assertTrue(cfg["sfx"])
+        self.assertIn("ar", cfg["languages"])
+        self.assertEqual(cfg["captions"], "burned")
+
+if __name__ == "__main__":
+    unittest.main()
