@@ -36,8 +36,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: engine/package-lock.json
       - name: Fetch pinned upstream engine
         run: |
           git clone --filter=blob:none --no-checkout https://github.com/itsPremkumar/Automated-Video-Generator.git engine
