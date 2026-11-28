@@ -37,7 +37,7 @@
 <div class="shell">
   <header class="top">
     <div class="brand"><div class="mark">DF</div><div>DOCUFORGE<small>DOCUMENTARY STUDIO</small></div></div>
-    <div class="pill">نسخة المعاينة · الواجهة قيد التطوير</div>
+    <div class="pill">استوديو DocuForge · متصل بمحرك الإنتاج المحلي</div>
   </header>
   <main>
     <section class="hero">
@@ -48,7 +48,7 @@
         <div class="hero-actions"><button class="btn btn-primary" onclick="document.querySelector('#script').focus()">ابدأ بإعداد السكريبت</button><button class="btn btn-muted" onclick="document.querySelector('#workflow').scrollIntoView({behavior:'smooth'})">استكشف سير العمل</button></div>
       </div>
       <aside class="hero-side">
-        <div><div class="status-title">حالة محرك الإنتاج</div><div class="status"><i class="status-dot"></i>بانتظار ربط المحرك</div><div class="meter"><span></span></div><div class="note">واجهة الويب جاهزة للمعاينة. محرك FFmpeg وتوليد الفيديو يعملان بشكل منفصل ولم يتم ربطهما بهذه الصفحة بعد.</div></div>
+        <div><div class="status-title">حالة محرك الإنتاج</div><div class="status"><i class="status-dot"></i>فحص الاتصال...</div><div class="meter"><span></span></div><div class="note" id="engineNote">يتحقق الاستوديو من محرك الإنتاج. عند الاتصال يمكنك إنشاء مشروع ومتابعة حالة التصدير من هنا.</div></div>
         <div><div class="status-title">إعدادات المشروع الافتراضية</div><div class="status">16:9 · 1080p</div><div class="note">تعليق إنجليزي · ترجمة عربية · مؤثرات طبيعية · دون موسيقى خلفية</div></div>
       </aside>
     </section>
@@ -59,15 +59,17 @@
       <article class="step"><div class="num">03</div><h3>الصوت والترجمة</h3><p>تعليق صوتي واضح وترجمة عربية متزامنة مع السرد.</p></article>
       <article class="step"><div class="num">04</div><h3>المونتاج والتصدير</h3><p>تركيب اللقطات والمؤثرات ثم فحص ملف MP4 النهائي.</p></article>
     </section>
-    <div class="section-head"><h2>مساحة إعداد المشروع</h2><span>معاينة الواجهة</span></div>
+    <div class="section-head"><h2>مساحة إعداد المشروع</h2><span>إنشاء ومتابعة فيديو حقيقي</span></div>
     <section class="workspace">
       <div class="panel">
         <h2>تفاصيل الفيلم الوثائقي</h2>
         <label for="topic">عنوان / موضوع الفيلم</label><input id="topic" placeholder="مثال: أسرار أعماق المحيط">
         <label for="script">السكريبت أو وصف الفكرة</label><textarea id="script" placeholder="اكتب السكريبت هنا أو صف الفيلم الذي تريد إنتاجه..."></textarea>
         <div class="two"><div><label for="duration">المدة المستهدفة</label><select id="duration"><option>60 ثانية</option><option selected>3 دقائق</option><option>5 دقائق</option><option>10 دقائق</option></select></div><div><label for="format">تنسيق الفيديو</label><select id="format"><option selected>أفقي 16:9</option><option>عمودي 9:16</option><option>مربع 1:1</option></select></div></div>
-        <div class="callout">هذه نسخة واجهة للمعاينة فقط. زر توليد الفيديو سيُفعّل بعد توصيل واجهة API بمحرك الإنتاج والتحقق من تنفيذ التصدير الحقيقي.</div>
-        <div class="hero-actions"><button class="btn btn-muted" disabled title="بانتظار ربط محرك الإنتاج">توليد الفيديو — غير متاح بعد</button></div>
+        <div class="callout">سيُرسل السكريبت إلى محرك الإنتاج لإنشاء فيديو MP4. الموسيقى الخلفية معطّلة في الطلب. أول تشغيل قد يستغرق وقتاً بحسب تنزيل اللقطات وتجهيز الصوت.</div>
+        <div class="hero-actions"><button id="generate" class="btn btn-primary" type="button">إنشاء الفيلم الوثائقي</button><button id="clear" class="btn btn-muted" type="button">مسح الحقول</button></div>
+        <div id="jobStatus" class="callout" role="status" aria-live="polite" hidden></div>
+        <div id="result" hidden style="margin-top:18px"><video id="preview" controls playsinline style="width:100%;border-radius:14px;background:#05080e"></video><p><a id="download" class="btn btn-primary" style="display:inline-block;text-decoration:none" download>تحميل ملف MP4</a></p></div>
       </div>
       <aside class="panel">
         <h2>ملف الإنتاج</h2>
@@ -81,7 +83,114 @@
       </aside>
     </section>
   </main>
-  <footer>DOCUFORGE · BUILDING A REAL DOCUMENTARY WORKFLOW<br>واجهة المعاينة لا تتصل بعد بخدمة إنتاج الفيديو.</footer>
+  <footer>DOCUFORGE · BUILDING A REAL DOCUMENTARY WORKFLOW<br>يستخدم DocuForge واجهة محرك الإنتاج المحلي. لا يُعلن نجاح التصدير إلا بعد إتمام المحرك للمهمة.</footer>
 </div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const statusBox = $('jobStatus');
+  const generate = $('generate');
+  let pollHandle = null;
+  let activeJob = null;
+  const setStatus = (message, error = false) => {
+    statusBox.hidden = false;
+    statusBox.textContent = message;
+    statusBox.style.borderColor = error ? '#9b4545' : '#42647b';
+    statusBox.style.background = error ? '#32191d' : '#142536';
+    statusBox.style.color = error ? '#ffc2c2' : '#cce7f7';
+  };
+  async function api(path, options = {}) {
+    const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || data.error || ('HTTP ' + response.status));
+    return data;
+  }
+  async function checkEngine() {
+    try {
+      const health = await api('/api/health');
+      $('engineStatus').textContent = 'محرك الإنتاج متصل';
+      $('engineStatus').previousElementSibling.style.background = 'var(--cyan)';
+      $('engineNote').textContent = 'تم الاتصال بخادم الإنتاج. يمكنك إنشاء مشروع ومتابعة حالة التصدير هنا.';
+      generate.disabled = false;
+      generate.title = '';
+      return health;
+    } catch {
+      $('engineStatus').textContent = 'المحرك غير متصل';
+      $('engineNote').textContent = 'افتح محرك DocuForge أولاً على نفس الخادم ثم أعد تحميل هذه الصفحة.';
+      generate.disabled = true;
+      generate.title = 'محرك الإنتاج غير متصل';
+      return null;
+    }
+  }
+  async function poll(jobId) {
+    try {
+      const response = await api('/api/jobs/' + encodeURIComponent(jobId));
+      const job = response.data || response;
+      setStatus('الحالة: ' + job.status + ' · المرحلة: ' + job.phase + ' · ' + (job.progress ?? 0) + '%\n' + (job.message || ''));
+      if (job.status === 'completed') {
+        clearInterval(pollHandle);
+        generate.disabled = false;
+        const videoUrl = job.videoUrl || job.watchUrl || job.downloadUrl;
+        if (videoUrl) {
+          $('result').hidden = false;
+          $('preview').src = videoUrl;
+          $('download').href = job.downloadUrl || videoUrl;
+          $('download').textContent = 'تحميل الفيلم النهائي MP4';
+        }
+        setStatus('اكتمل التصدير. تم إنشاء ملف الفيديو بواسطة محرك الإنتاج. راجع المعاينة ثم حمّل MP4.');
+      } else if (job.status === 'failed' || job.status === 'cancelled') {
+        clearInterval(pollHandle);
+        generate.disabled = false;
+        setStatus('لم يكتمل التصدير: ' + (job.error || job.message || job.status), true);
+      }
+    } catch (error) {
+      setStatus('تعذّر قراءة حالة المهمة: ' + error.message, true);
+    }
+  }
+  generate.addEventListener('click', async () => {
+    const title = $('topic').value.trim();
+    const script = $('script').value.trim();
+    if (!title || script.length < 10) {
+      setStatus('أدخل عنواناً للوثائقي وسكريبتاً لا يقل عن 10 أحرف.', true);
+      return;
+    }
+    generate.disabled = true;
+    $('result').hidden = true;
+    setStatus('يتم إرسال المشروع إلى محرك الإنتاج...');
+    try {
+      const accepted = await api('/api/jobs', {
+        method: 'POST',
+        body: JSON.stringify({
+          title, script,
+          orientation: $('format').value.includes('عمودي') ? 'portrait' : 'landscape',
+          language: 'arabic',
+          voice: 'en-US-GuyNeural',
+          backgroundMusic: '',
+          musicVolume: 0,
+          showText: true,
+          skipReview: true,
+          exportCaptions: true,
+          captionMode: 'sentence'
+        })
+      });
+      const job = accepted.data || accepted;
+      activeJob = job.jobId;
+      setStatus('تم قبول المشروع. رقم المهمة: ' + activeJob + '\nيعمل محرك الإنتاج الآن؛ يمكنك إبقاء هذه الصفحة مفتوحة لمتابعة الحالة.');
+      await poll(activeJob);
+      pollHandle = setInterval(() => poll(activeJob), 3000);
+    } catch (error) {
+      generate.disabled = false;
+      setStatus('تعذّر بدء الإنتاج: ' + error.message, true);
+    }
+  });
+  $('clear').addEventListener('click', () => {
+    $('topic').value = '';
+    $('script').value = '';
+    statusBox.hidden = true;
+    $('result').hidden = true;
+  });
+  checkEngine();
+})();
+</script>
 </body>
 </html>
