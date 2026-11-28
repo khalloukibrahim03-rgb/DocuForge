@@ -47,6 +47,7 @@ fi
 echo
 mkdir -p "$ENGINE/public"
 cp "$ROOT/web/index.html" "$ENGINE/public/docuforge.html"
+cp "$ROOT/web/app.js" "$ENGINE/public/docuforge.js"
 
  echo "DocuForge studio installed at /docuforge.html."
 echo "DocuForge engine dependencies installed."
