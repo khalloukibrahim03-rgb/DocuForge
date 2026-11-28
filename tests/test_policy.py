@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 class DocuForgePolicyTests(unittest.TestCase):
     def test_documentary_profile_is_landscape(self):
         cfg = json.loads((ROOT / "config/docuforge-job.json").read_text(encoding="utf-8"))
@@ -25,6 +26,18 @@ class DocuForgePolicyTests(unittest.TestCase):
         self.assertTrue(cfg["sfx"])
         self.assertIn("ar", cfg["languages"])
         self.assertEqual(cfg["captions"], "burned")
+
+    def test_installer_uses_isolated_python_environment(self):
+        installer = (ROOT / "scripts/install-engine.sh").read_text(encoding="utf-8")
+        self.assertIn('python3 -m venv .venv', installer)
+        self.assertIn('npm ci', installer)
+        self.assertIn('pip install -r requirements.txt', installer)
+
+    def test_generated_runtime_files_are_ignored(self):
+        ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        for entry in ("/engine/", "/output/", ".env", ".netlify/", ".venv/"):
+            self.assertIn(entry, ignore)
+
 
 if __name__ == "__main__":
     unittest.main()
