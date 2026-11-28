@@ -28,6 +28,15 @@ cd ..
 
 The bootstrap script downloads the upstream engine at pinned commit `68db464f03761ec7a2def2d722931dd636280ddb` and creates its local environment file with background music disabled.
 
+To open the engine's local web portal after installation:
+
+```bash
+cd engine
+npm run dev
+```
+
+Open `http://localhost:3001` in your browser. The portal comes from the upstream engine; DocuForge-specific UI work remains a later milestone.
+
 ## Generate a documentary
 
 ```bash
