@@ -48,7 +48,7 @@
         <div class="hero-actions"><button class="btn btn-primary" onclick="document.querySelector('#script').focus()">ابدأ بإعداد السكريبت</button><button class="btn btn-muted" onclick="document.querySelector('#workflow').scrollIntoView({behavior:'smooth'})">استكشف سير العمل</button></div>
       </div>
       <aside class="hero-side">
-        <div><div class="status-title">حالة محرك الإنتاج</div><div class="status"><i class="status-dot"></i>فحص الاتصال...</div><div class="meter"><span></span></div><div class="note" id="engineNote">يتحقق الاستوديو من محرك الإنتاج. عند الاتصال يمكنك إنشاء مشروع ومتابعة حالة التصدير من هنا.</div></div>
+        <div><div class="status-title">حالة محرك الإنتاج</div><div class="status" id="engineStatus"><i class="status-dot"></i>فحص الاتصال...</div><div class="meter"><span></span></div><div class="note" id="engineNote">يتحقق الاستوديو من محرك الإنتاج. عند الاتصال يمكنك إنشاء مشروع ومتابعة حالة التصدير من هنا.</div></div>
         <div><div class="status-title">إعدادات المشروع الافتراضية</div><div class="status">16:9 · 1080p</div><div class="note">تعليق إنجليزي · ترجمة عربية · مؤثرات طبيعية · دون موسيقى خلفية</div></div>
       </aside>
     </section>
@@ -65,9 +65,9 @@
         <h2>تفاصيل الفيلم الوثائقي</h2>
         <label for="topic">عنوان / موضوع الفيلم</label><input id="topic" placeholder="مثال: أسرار أعماق المحيط">
         <label for="script">السكريبت أو وصف الفكرة</label><textarea id="script" placeholder="اكتب السكريبت هنا أو صف الفيلم الذي تريد إنتاجه..."></textarea>
-        <div class="two"><div><label for="duration">المدة المستهدفة</label><select id="duration"><option>60 ثانية</option><option selected>3 دقائق</option><option>5 دقائق</option><option>10 دقائق</option></select></div><div><label for="format">تنسيق الفيديو</label><select id="format"><option selected>أفقي 16:9</option><option>عمودي 9:16</option><option>مربع 1:1</option></select></div></div>
+        <div><label for="format">تنسيق الفيديو</label><select id="format"><option selected>أفقي 16:9</option><option>عمودي 9:16</option></select></div>
         <div class="callout">سيُرسل السكريبت إلى محرك الإنتاج لإنشاء فيديو MP4. الموسيقى الخلفية معطّلة في الطلب. أول تشغيل قد يستغرق وقتاً بحسب تنزيل اللقطات وتجهيز الصوت.</div>
-        <div class="hero-actions"><button id="generate" class="btn btn-primary" type="button">إنشاء الفيلم الوثائقي</button><button id="clear" class="btn btn-muted" type="button">مسح الحقول</button></div>
+        <div class="hero-actions"><button id="generate" class="btn btn-primary" type="button" disabled>إنشاء الفيلم الوثائقي</button><button id="clear" class="btn btn-muted" type="button">مسح الحقول</button></div>
         <div id="jobStatus" class="callout" role="status" aria-live="polite" hidden></div>
         <div id="result" hidden style="margin-top:18px"><video id="preview" controls playsinline style="width:100%;border-radius:14px;background:#05080e"></video><p><a id="download" class="btn btn-primary" style="display:inline-block;text-decoration:none" download>تحميل ملف MP4</a></p></div>
       </div>
@@ -75,7 +75,7 @@
         <h2>ملف الإنتاج</h2>
         <div class="toggle-row"><span>التعليق الصوتي</span><span class="on">إنجليزي · مفعّل</span></div>
         <div class="toggle-row"><span>الترجمة</span><span class="on">عربية · مفعّلة</span></div>
-        <div class="toggle-row"><span>المؤثرات الطبيعية</span><span class="on">مفعّلة</span></div>
+        <div class="toggle-row"><span>المؤثرات الطبيعية</span><span>بحسب دعم المحرك والمشهد</span></div>
         <div class="toggle-row"><span>الموسيقى الخلفية</span><span>معطّلة</span></div>
         <div class="toggle-row"><span>جودة الإخراج</span><span>1080p</span></div>
         <div class="toggle-row"><span>فحص MP4</span><span>مطلوب قبل التسليم</span></div>
@@ -109,7 +109,7 @@
     try {
       const health = await api('/api/health');
       $('engineStatus').textContent = 'محرك الإنتاج متصل';
-      $('engineStatus').previousElementSibling.style.background = 'var(--cyan)';
+      document.querySelector('.status-dot').style.background = 'var(--cyan)';
       $('engineNote').textContent = 'تم الاتصال بخادم الإنتاج. يمكنك إنشاء مشروع ومتابعة حالة التصدير هنا.';
       generate.disabled = false;
       generate.title = '';
@@ -138,13 +138,17 @@
           $('download').textContent = 'تحميل الفيلم النهائي MP4';
         }
         setStatus('اكتمل التصدير. تم إنشاء ملف الفيديو بواسطة محرك الإنتاج. راجع المعاينة ثم حمّل MP4.');
+        return true;
       } else if (job.status === 'failed' || job.status === 'cancelled') {
         clearInterval(pollHandle);
         generate.disabled = false;
         setStatus('لم يكتمل التصدير: ' + (job.error || job.message || job.status), true);
+        return true;
       }
+      return false;
     } catch (error) {
       setStatus('تعذّر قراءة حالة المهمة: ' + error.message, true);
+      return false;
     }
   }
   generate.addEventListener('click', async () => {
@@ -176,8 +180,8 @@
       const job = accepted.data || accepted;
       activeJob = job.jobId;
       setStatus('تم قبول المشروع. رقم المهمة: ' + activeJob + '\nيعمل محرك الإنتاج الآن؛ يمكنك إبقاء هذه الصفحة مفتوحة لمتابعة الحالة.');
-      await poll(activeJob);
-      pollHandle = setInterval(() => poll(activeJob), 3000);
+      const terminal = await poll(activeJob);
+      if (!terminal) pollHandle = setInterval(async () => { if (await poll(activeJob)) clearInterval(pollHandle); }, 3000);
     } catch (error) {
       generate.disabled = false;
       setStatus('تعذّر بدء الإنتاج: ' + error.message, true);
