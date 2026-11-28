@@ -45,6 +45,8 @@ jobs:
       - name: Install upstream dependencies
         working-directory: engine
         run: npm ci
+      - name: Check DocuForge browser JavaScript syntax
+        run: node --check web/app.js
       - name: Typecheck upstream engine
         working-directory: engine
         run: npm run build
