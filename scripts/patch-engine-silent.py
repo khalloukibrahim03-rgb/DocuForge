@@ -58,6 +58,49 @@ if "DOCUFORGE_SILENT_VIDEO" not in source:
 else:
     print("Silent-MP4 delivery patch already present.")
 
+generator = engine / "src" / "video-generator.ts"
+if not generator.is_file():
+    raise SystemExit(f"Engine video generator not found: {generator}")
+generator_source = generator.read_text(encoding="utf-8")
+if "DOCUFORGE_SILENT_VIDEO" not in generator_source:
+    voice_marker = """        } else {
+            const voiceConfig = {
+                ...DEFAULT_VOICE_CONFIG,
+                voice: voice || DEFAULT_VOICE_CONFIG.voice,
+                language,
+            };
+            audioFiles = await generateVoiceovers(parsed.scenes, audioDir, voiceConfig);
+        }"""
+    voice_replacement = """        } else if (process.env.DOCUFORGE_SILENT_VIDEO === 'true') {
+            audioFiles = new Map();
+            for (const scene of parsed.scenes) {
+                const silencePath = await generateSilence(scene.duration, audioDir, scene.sceneNumber);
+                audioFiles.set(scene.sceneNumber, { path: silencePath, duration: scene.duration });
+            }
+        } else {
+            const voiceConfig = {
+                ...DEFAULT_VOICE_CONFIG,
+                voice: voice || DEFAULT_VOICE_CONFIG.voice,
+                language,
+            };
+            audioFiles = await generateVoiceovers(parsed.scenes, audioDir, voiceConfig);
+        }"""
+    if voice_marker not in generator_source:
+        raise SystemExit("Unsupported upstream engine version: voice generation marker not found.")
+    generator_source = generator_source.replace(voice_marker, voice_replacement, 1)
+    music_marker = "        if (!backgroundMusic) {"
+    if music_marker not in generator_source:
+        raise SystemExit("Unsupported upstream engine version: auto-music marker not found.")
+    generator_source = generator_source.replace(
+        music_marker,
+        "        if (!backgroundMusic && process.env.DOCUFORGE_SILENT_VIDEO !== 'true') {",
+        1,
+    )
+    generator.write_text(generator_source, encoding="utf-8")
+    print("Disabled generated narration and auto-music for silent jobs.")
+else:
+    print("Silent generation mode already configured.")
+
 contract_source = contract.read_text(encoding="utf-8")
 old_limit = "script: z.string().trim().min(10).max(5000),"
 new_limit = "script: z.string().trim().min(10).max(50000),"
