@@ -34,11 +34,10 @@ After installing dependencies, sync the branded interface into the engine public
 
 ```bash
 bash scripts/sync-studio.sh
-cd engine
-npm run dev
+bash scripts/start-docuforge.sh
 ```
 
-Open `http://localhost:3001/docuforge.html`. The page checks engine health, submits a real job to `POST /api/jobs`, polls `GET /api/jobs/:jobId`, and displays the engine MP4 preview/download URLs after completion. Each job request sets an empty background-music asset and zero music volume. The page must be served by the same engine origin; a static Netlify deployment alone cannot run the render API.
+Open `http://localhost:3001/docuforge.html`. The launcher starts the engine with `DOCUFORGE_SILENT_VIDEO=true`. The page checks engine health, submits the full script to `POST /api/jobs`, polls `GET /api/jobs/:jobId`, and displays the MP4 preview/download URLs. The installer patches the pinned engine so it strips every audio stream from the finished MP4 using FFmpeg; the final file is silent so you can add your own narration. Scripts up to 50,000 characters are accepted. The page must be served by the same engine origin; a static Netlify deployment alone cannot run the render API.
 
 ## Generate a documentary
 
@@ -48,7 +47,7 @@ From the repository root:
 bash scripts/run-documentary.sh "The hidden world beneath the ocean"
 ```
 
-The job uses `config/docuforge-job.json`. Edit that file to change narration voice, subtitles, scene style, or media preferences. The default profile requests 16:9 landscape, English narration, Arabic captions, natural SFX, and no background music.
+The job uses `config/docuforge-job.json`. Edit that file to change narration voice, subtitles, scene style, or media preferences. The browser studio currently requests a silent video output: no narration, music, subtitles, or audio track. Add your own voice after downloading the MP4.
 
 ## Verify the MP4
 
@@ -58,7 +57,7 @@ After rendering, run:
 python scripts/verify-mp4.py "path/to/output.mp4"
 ```
 
-This checks that the file is a real MP4 with video and audio streams and a plausible duration. It does not replace a full visual, subtitle, or licensing review.
+This checks that the file is a real MP4 with a video stream and a plausible duration. Silent DocuForge outputs are expected to contain no audio stream. It does not replace a full visual, subtitle, or licensing review.
 
 ## Netlify publishing plan
 
@@ -75,7 +74,7 @@ The repository ignores `.netlify/`, local engine files, credentials, dependencie
 
 ## Current status
 
-The repository includes a DocuForge-branded browser studio that submits jobs to the upstream engine REST API, polls real job status, and exposes the finished MP4 when the engine reports completion. Run `bash scripts/install-engine.sh` after bootstrap to copy the studio into the engine public directory. Then run `cd engine && npm run dev` and open `http://localhost:3001/docuforge.html`. This integration has not yet passed an end-to-end render test; Arabic subtitle behavior and the absence of music must be checked on the first output. See [BUILD_STATUS.md](docs/BUILD_STATUS.md).
+The repository includes a DocuForge-branded browser studio that submits jobs to the upstream engine REST API, polls real job status, and exposes the finished MP4 when the engine reports completion. Run `bash scripts/install-engine.sh` after bootstrap to copy the studio into the engine public directory. Then run `bash scripts/start-docuforge.sh` and open `http://localhost:3001/docuforge.html`. This integration has not yet passed an end-to-end render test; The first silent MP4 must still be tested end-to-end, including confirming that it has no audio stream. See [BUILD_STATUS.md](docs/BUILD_STATUS.md).
 
 ## Licensing
 
