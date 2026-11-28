@@ -25,7 +25,7 @@ The patch is applied by `scripts/patch-engine-silent.py` after the pinned engine
 
 ## Known gaps
 
-- The engine may still generate temporary voice/audio assets internally before the final audio-stripping step. These are not included in the delivered MP4.
+- The silent mode uses generated silence segments only to preserve scene timing during rendering; it skips TTS narration and automatic background-music generation. Any renderer-generated audio is removed from the final MP4.
 - The end-to-end render has not yet been run in the user's Codespace; FFmpeg path resolution, asset acquisition, rendering, and final silence must be verified there.
 - Footage source/license/attribution manifest completeness must be audited before public/commercial release.
 
