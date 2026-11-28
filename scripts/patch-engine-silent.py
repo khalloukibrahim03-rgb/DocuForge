@@ -101,6 +101,24 @@ if "DOCUFORGE_SILENT_VIDEO" not in generator_source:
 else:
     print("Silent generation mode already configured.")
 
+parser = engine / "src" / "lib" / "script-parser.ts"
+if not parser.is_file():
+    raise SystemExit(f"Engine script parser not found: {parser}")
+parser_source = parser.read_text(encoding="utf-8")
+old_parser_limit = """    if (trimmedLength > 5000) {
+        throw new Error('Script is too long (maximum 5000 characters)');
+    }"""
+new_parser_limit = """    if (trimmedLength > 50000) {
+        throw new Error('Script is too long (maximum 50000 characters)');
+    }"""
+if new_parser_limit not in parser_source:
+    if old_parser_limit not in parser_source:
+        raise SystemExit("Unsupported upstream engine version: parser length marker not found.")
+    parser.write_text(parser_source.replace(old_parser_limit, new_parser_limit, 1), encoding="utf-8")
+    print("Raised local parser limit to 50,000 characters.")
+else:
+    print("Local parser limit already configured.")
+
 contract_source = contract.read_text(encoding="utf-8")
 old_limit = "script: z.string().trim().min(10).max(5000),"
 new_limit = "script: z.string().trim().min(10).max(50000),"
