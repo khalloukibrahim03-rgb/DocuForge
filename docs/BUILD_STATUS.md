@@ -8,6 +8,7 @@
 - [x] Add a bootstrap script to retrieve the pinned engine.
 - [x] Add a documentary runner with background music disabled and natural SFX enabled.
 - [x] Add a fail-closed MP4 stream/container check.
+- [x] Pass GitHub Actions shell, JSON, policy, and Python syntax checks.
 - [ ] Install dependencies in a real runtime and run typecheck/unit tests.
 - [ ] Test one end-to-end render using real footage.
 - [ ] Verify asset-by-asset licensing/attribution and Arabic subtitle accuracy.
