@@ -45,6 +45,11 @@ fi
 "$VENV_PYTHON" -m pip install -r requirements.txt
 
 echo
+mkdir -p "$ENGINE/public"
+cp "$ROOT/web/index.html" "$ENGINE/public/docuforge.html"
+
+ echo "DocuForge studio installed at /docuforge.html."
 echo "DocuForge engine dependencies installed."
 echo "Next: bash scripts/doctor.sh"
 echo "Then: cd engine && npm run dev"
+echo "Open the DocuForge studio at http://localhost:3001/docuforge.html"
