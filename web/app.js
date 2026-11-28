@@ -67,8 +67,8 @@
   generate.addEventListener('click', async () => {
     const title = $('topic').value.trim();
     const script = $('script').value.trim();
-    if (!title || script.length < 10) {
-      setStatus('أدخل عنواناً للوثائقي وسكريبتاً لا يقل عن 10 أحرف.', true);
+    if (!title || script.length < 10 || script.length > 50000) {
+      setStatus('أدخل عنواناً وسكريبتاً بين 10 و50,000 حرف.', true);
       return;
     }
     generate.disabled = true;
@@ -80,7 +80,7 @@
         body: JSON.stringify({
           title, script,
           orientation: $('format').value.includes('عمودي') ? 'portrait' : 'landscape',
-          language: 'arabic',
+          language: 'english',
           backgroundMusic: '',
           musicVolume: 0,
           showText: false,
