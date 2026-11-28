@@ -33,7 +33,7 @@ if "DOCUFORGE_SILENT_VIDEO" not in source:
             execFileSync(process.env.FFMPEG_PATH || ffmpegPath || 'ffmpeg', [
                 '-y', '-i', deliverablePath, '-map', '0:v:0', '-c:v', 'copy',
                 '-an', '-movflags', '+faststart', silentPath,
-            ], { stdio: 'pipe' });
+            ], { stdio: 'ignore' });
         } catch (error) {
             const detail = error instanceof Error ? error.message : String(error);
             throw new Error('DocuForge could not create the silent MP4: ' + detail);
