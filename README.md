@@ -72,7 +72,7 @@ The repository ignores `.netlify/`, local engine files, credentials, dependencie
 
 ## Current status
 
-The integration scaffold, one-command installer, local diagnostics, and upstream compatibility CI are in progress. A full runtime install and end-to-end render with real footage have **not yet been executed**. See [BUILD_STATUS.md](docs/BUILD_STATUS.md).
+The repository includes a DocuForge-branded browser studio that submits jobs to the upstream engine REST API, polls real job status, and exposes the finished MP4 when the engine reports completion. Run `bash scripts/install-engine.sh` after bootstrap to copy the studio into the engine public directory. Then run `cd engine && npm run dev` and open `http://localhost:3001/docuforge.html`. This integration has not yet passed an end-to-end render test; Arabic subtitle behavior and the absence of music must be checked on the first output. See [BUILD_STATUS.md](docs/BUILD_STATUS.md).
 
 ## Licensing
 
