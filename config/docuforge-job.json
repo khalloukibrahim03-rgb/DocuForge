@@ -1,0 +1,26 @@
+{
+  "topic": "REPLACE_WITH_YOUR_DOCUMENTARY_TOPIC",
+  "title": "",
+  "preset": "cinematic",
+  "orientation": "landscape",
+  "aspect": "16:9",
+  "format": "landscape",
+  "renderer": "ffmpeg",
+  "captions": "burned",
+  "languages": [
+    "ar"
+  ],
+  "voice": "en-US-GuyNeural",
+  "sfx": true,
+  "musicIntensity": "calm",
+  "transition": "fade",
+  "grade": "cinematic",
+  "kineticText": false,
+  "kenBurns": true,
+  "vignette": true,
+  "preferVisual": "video",
+  "candidatesPerAsset": 5,
+  "videoType": "facts",
+  "backend": "agent",
+  "maxAttempts": 3
+}
