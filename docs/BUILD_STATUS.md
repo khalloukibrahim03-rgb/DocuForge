@@ -1,17 +1,25 @@
-# Build status
+# DocuForge build status
 
-## Milestone 0 — engine selection and integration bootstrap
+## Completed in repository
 
-- [x] Select an existing MIT-licensed video production engine.
-- [x] Pin the upstream source commit for reproducible setup.
-- [x] Record DocuForge's documentary output policy.
-- [x] Add a bootstrap script to retrieve the pinned engine.
-- [x] Add a documentary runner with background music disabled and natural SFX enabled.
-- [x] Add a fail-closed MP4 stream/container check.
-- [x] Pass GitHub Actions shell, JSON, policy, and Python syntax checks.
-- [ ] Install dependencies in a real runtime and run typecheck/unit tests.
-- [ ] Test one end-to-end render using real footage.
-- [ ] Verify asset-by-asset licensing/attribution and Arabic subtitle accuracy.
-- [ ] Add automated tests proving background music is never mixed into output.
+- Pinned the MIT-licensed Automated Video Generator engine to commit `68db464f03761ec7a2def2d722931dd636280ddb`.
+- Added documentary defaults for 16:9 landscape, English narration, Arabic captions, natural SFX, and disabled background music.
+- Added engine bootstrap and documentary runner scripts.
+- Added a one-command dependency installer using an isolated Python virtual environment.
+- Added local setup diagnostics and an MP4 structure verifier.
+- Added ignore rules for downloaded engine code, local credentials, dependencies, Netlify state, and generated media.
+- Added policy tests and CI typechecking for the pinned upstream engine.
 
-Do not describe the application as production-ready until the unchecked runtime and render checks pass.
+## Not yet verified
+
+- Runtime installation on the user's machine or Codespace.
+- Actual engine portal startup.
+- A complete video render using real footage and narration.
+- Absence of background music in a rendered MP4.
+- Arabic subtitle translation, timing, and readability.
+- Footage source/license/attribution manifest completeness.
+- Final MP4 visual and audio quality.
+
+## Next milestone
+
+Install the pinned engine, run local diagnostics, then execute a short end-to-end documentary render and inspect the resulting MP4 before building the production web UI.
