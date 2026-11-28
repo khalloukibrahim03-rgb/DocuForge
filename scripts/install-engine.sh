@@ -44,6 +44,8 @@ fi
 "$VENV_PYTHON" -m pip install --upgrade pip
 "$VENV_PYTHON" -m pip install -r requirements.txt
 
+"$PYTHON_BIN" "$ROOT/scripts/patch-engine-silent.py" "$ENGINE"
+
 echo
 mkdir -p "$ENGINE/public"
 cp "$ROOT/web/index.html" "$ENGINE/public/docuforge.html"
