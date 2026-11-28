@@ -1,0 +1,28 @@
+name: Validate DocuForge scaffold
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  policy-and-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate shell scripts
+        run: |
+          bash -n scripts/bootstrap-engine.sh
+          bash -n scripts/run-documentary.sh
+      - name: Validate JSON configuration
+        run: |
+          python -m json.tool config/docuforge.json >/dev/null
+          python -m json.tool config/docuforge-job.json >/dev/null
+      - name: Run policy tests
+        run: python -m unittest discover -s tests -v
+      - name: Compile MP4 verifier
+        run: python -m py_compile scripts/verify-mp4.py
