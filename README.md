@@ -16,34 +16,36 @@ DocuForge uses the MIT-licensed [Automated Video Generator](https://github.com/i
 
 ## Setup
 
-Run from the repository root:
+Requirements: Git, Node.js 18+, Python 3.8+, and npm.
+
+From the repository root:
 
 ```bash
 bash scripts/bootstrap-engine.sh
-cd engine
-npm install
-pip install -r requirements.txt
-cd ..
+bash scripts/install-engine.sh
+bash scripts/doctor.sh
 ```
 
-The bootstrap script downloads the upstream engine at pinned commit `68db464f03761ec7a2def2d722931dd636280ddb` and creates its local environment file with background music disabled.
+The bootstrap script downloads the upstream engine at pinned commit `68db464f03761ec7a2def2d722931dd636280ddb`. The installer installs Node dependencies and Python voice dependencies in an isolated virtual environment. The engine environment is configured with background music disabled.
 
-To open the engine's local web portal after installation:
+## Open the local studio
 
 ```bash
 cd engine
 npm run dev
 ```
 
-Open `http://localhost:3001` in your browser. The portal comes from the upstream engine; DocuForge-specific UI work remains a later milestone.
+Open `http://localhost:3001` in your browser. This is the upstream engine's local web portal, not yet a custom DocuForge-branded interface.
 
 ## Generate a documentary
+
+From the repository root:
 
 ```bash
 bash scripts/run-documentary.sh "The hidden world beneath the ocean"
 ```
 
-The job uses the settings in `config/docuforge-job.json`. Edit that file to change narration voice, subtitles, scene style, or media preferences. The default profile is 16:9 landscape, English narration, Arabic subtitle sidecar, burned captions, natural SFX, and no background music.
+The job uses `config/docuforge-job.json`. Edit that file to change narration voice, subtitles, scene style, or media preferences. The default profile requests 16:9 landscape, English narration, Arabic captions, natural SFX, and no background music.
 
 ## Verify the MP4
 
@@ -55,16 +57,22 @@ python scripts/verify-mp4.py "path/to/output.mp4"
 
 This checks that the file is a real MP4 with video and audio streams and a plausible duration. It does not replace a full visual, subtitle, or licensing review.
 
+## Netlify publishing plan
+
+Netlify will be used to publish the **web interface** after the product is ready. The current rendering engine is a Node/Express application that runs FFmpeg and other long-running media tasks; a static Netlify deployment does not run that local engine. A public multi-user product will therefore need a separately hosted rendering worker/API and media storage. We will not claim the Netlify site can render videos until that backend exists and is connected.
+
+The repository ignores `.netlify/`, local engine files, credentials, dependencies, and generated media so they are not accidentally committed.
+
 ## Repository layout
 
-- `engine/` — downloaded upstream engine (created by the bootstrap script; not committed here).
+- `engine/` — downloaded upstream engine (created by bootstrap; not committed).
 - `config/` — DocuForge documentary defaults.
-- `scripts/` — bootstrap, run, and output validation helpers.
+- `scripts/` — bootstrap, install, diagnostics, run, and output validation.
 - `docs/` — integration notes and build status.
 
 ## Current status
 
-The integration scaffold and first runner are committed. A full runtime install, automated tests, and an end-to-end render with real footage have **not yet been executed**. See [BUILD_STATUS.md](docs/BUILD_STATUS.md).
+The integration scaffold, one-command installer, local diagnostics, and upstream compatibility CI are in progress. A full runtime install and end-to-end render with real footage have **not yet been executed**. See [BUILD_STATUS.md](docs/BUILD_STATUS.md).
 
 ## Licensing
 
