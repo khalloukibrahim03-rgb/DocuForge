@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Patch the pinned upstream engine so DocuForge delivers video-only MP4 files."""
+from pathlib import Path
+import sys
+
+engine = Path(sys.argv[1] if len(sys.argv) > 1 else "engine")
+target = engine / "src" / "services" / "job.service.ts"
+if not target.is_file():
+    raise SystemExit(f"Engine job service not found: {target}")
+
+source = target.read_text(encoding="utf-8")
+if "DOCUFORGE_SILENT_VIDEO" in source:
+    print("Silent-video patch already applied.")
+    raise SystemExit(0)
+
+import_line = "import * as path from 'path';"
+if import_line not in source:
+    raise SystemExit("Unsupported upstream engine version: path import marker not found.")
+source = source.replace(
+    import_line,
+    import_line + "\nimport { execFileSync } from 'node:child_process';",
+    1,
+)
+
+marker = """    jobStore.set(jobId, {
+        status: 'completed',
+        phase: 'completed',
+        progress: 100,
+        message: 'Video ready for playback and download.',
+        outputPath: path.join(outputDir, finalVideo),"""
+replacement = """    let deliverablePath = path.join(outputDir, finalVideo);
+    if (process.env.DOCUFORGE_SILENT_VIDEO === 'true') {
+        const silentPath = path.join(outputDir, finalVideo.replace(/\\.mp4$/i, '') + '_silent.mp4');
+        try {
+            execFileSync(process.env.FFMPEG_PATH || 'ffmpeg', [
+                '-y', '-i', deliverablePath, '-map', '0:v:0', '-c:v', 'copy',
+                '-an', '-movflags', '+faststart', silentPath,
+            ], { stdio: 'pipe' });
+        } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error);
+            throw new Error('DocuForge could not create the silent MP4: ' + detail);
+        }
+        if (!fs.existsSync(silentPath) || fs.statSync(silentPath).size === 0) {
+            throw new Error('DocuForge silent MP4 was not created or is empty.');
+        }
+        deliverablePath = silentPath;
+    }
+
+    jobStore.set(jobId, {
+        status: 'completed',
+        phase: 'completed',
+        progress: 100,
+        message: 'Video ready for playback and download.',
+        outputPath: deliverablePath,"""
+
+if marker not in source:
+    raise SystemExit("Unsupported upstream engine version: completion marker not found.")
+source = source.replace(marker, replacement, 1)
+target.write_text(source, encoding="utf-8")
+print("Applied DocuForge silent-video output patch.")
