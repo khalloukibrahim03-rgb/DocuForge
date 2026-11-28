@@ -42,14 +42,17 @@
       if (job.status === 'completed') {
         clearInterval(pollHandle);
         generate.disabled = false;
-        const videoUrl = job.videoUrl || job.watchUrl || job.downloadUrl;
-        if (videoUrl) {
-          $('result').hidden = false;
-          $('preview').muted = true;
-          $('preview').src = videoUrl;
-          $('download').href = job.downloadUrl || videoUrl;
-          $('download').textContent = 'تحميل الفيلم النهائي MP4';
+        const videoUrl = job.videoUrl || job.video?.videoUrl;
+        const downloadUrl = job.downloadUrl || job.video?.downloadUrl || videoUrl;
+        if (!videoUrl) {
+          setStatus('أعلن المحرك اكتمال المهمة، لكنه لم يُرجع رابط ملف MP4. لن نعتبر التصدير ناجحاً.', true);
+          return true;
         }
+        $('result').hidden = false;
+        $('preview').muted = true;
+        $('preview').src = videoUrl;
+        $('download').href = downloadUrl;
+        $('download').textContent = 'تحميل الفيلم النهائي MP4';
         setStatus('اكتمل إنتاج الفيديو الصامت. تمت إزالة المسار الصوتي من ملف MP4. راجع المعاينة ثم حمّل الفيديو لإضافة صوتك لاحقاً.');
         return true;
       } else if (job.status === 'failed' || job.status === 'cancelled') {
