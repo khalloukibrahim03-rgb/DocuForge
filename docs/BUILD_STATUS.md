@@ -4,7 +4,7 @@
 
 - Pinned the MIT-licensed Automated Video Generator engine to commit `68db464f03761ec7a2def2d722931dd636280ddb`.
 - Added a DocuForge browser studio for submitting documentary scripts and tracking real engine jobs.
-- Added a version-checked engine patch that removes all audio streams from completed MP4 files before the job is marked complete.
+- Added a version-checked engine patch that skips TTS and automatic music, uses silence for scene timing, and removes all audio streams from completed MP4 files before the job is marked complete.
 - Raised the pinned engine API script limit to 50,000 characters.
 - Added a launcher that enables silent MP4 delivery.
 - Updated the browser workflow to omit narration, subtitles, music, and visible text overlays from the delivered video.
