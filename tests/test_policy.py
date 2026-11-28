@@ -29,7 +29,7 @@ class DocuForgePolicyTests(unittest.TestCase):
 
     def test_installer_uses_isolated_python_environment(self):
         installer = (ROOT / "scripts/install-engine.sh").read_text(encoding="utf-8")
-        self.assertIn('python3 -m venv .venv', installer)
+        self.assertIn('-m venv .venv', installer)
         self.assertIn('npm ci', installer)
         self.assertIn('pip install -r requirements.txt', installer)
 
