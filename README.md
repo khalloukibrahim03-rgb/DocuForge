@@ -28,14 +28,17 @@ bash scripts/doctor.sh
 
 The bootstrap script downloads the upstream engine at pinned commit `68db464f03761ec7a2def2d722931dd636280ddb`. The installer installs Node dependencies and Python voice dependencies in an isolated virtual environment. The engine environment is configured with background music disabled.
 
-## Open the local studio
+## Open the DocuForge studio
+
+After installing dependencies, sync the branded interface into the engine public directory:
 
 ```bash
+bash scripts/sync-studio.sh
 cd engine
 npm run dev
 ```
 
-Open `http://localhost:3001` in your browser. This is the upstream engine's local web portal, not yet a custom DocuForge-branded interface.
+Open `http://localhost:3001/docuforge.html`. The page checks engine health, submits a real job to `POST /api/jobs`, polls `GET /api/jobs/:jobId`, and displays the engine MP4 preview/download URLs after completion. Each job request sets an empty background-music asset and zero music volume. The page must be served by the same engine origin; a static Netlify deployment alone cannot run the render API.
 
 ## Generate a documentary
 
