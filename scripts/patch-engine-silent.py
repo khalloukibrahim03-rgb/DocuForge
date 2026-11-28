@@ -57,4 +57,16 @@ if marker not in source:
     raise SystemExit("Unsupported upstream engine version: completion marker not found.")
 source = source.replace(marker, replacement, 1)
 target.write_text(source, encoding="utf-8")
+contract = engine / "src" / "shared" / "contracts" / "job.contract.ts"
+if not contract.is_file():
+    raise SystemExit(f"Engine job contract not found: {contract}")
+contract_source = contract.read_text(encoding="utf-8")
+old_limit = "script: z.string().trim().min(10).max(5000),"
+new_limit = "script: z.string().trim().min(10).max(50000),"
+if new_limit not in contract_source:
+    if old_limit not in contract_source:
+        raise SystemExit("Unsupported upstream engine version: script length marker not found.")
+    contract.write_text(contract_source.replace(old_limit, new_limit, 1), encoding="utf-8")
+    print("Raised accepted script length to 50,000 characters.")
+
 print("Applied DocuForge silent-video output patch.")
