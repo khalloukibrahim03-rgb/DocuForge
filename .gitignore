@@ -1,0 +1,29 @@
+# Downloaded upstream engine and dependencies
+/engine/
+/node_modules/
+**/node_modules/
+
+# Runtime configuration and generated media
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+/output/
+/outputs/
+/tmp/
+*.mp4
+*.mov
+*.wav
+*.mp3
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local platform state
+.netlify/
+.DS_Store
