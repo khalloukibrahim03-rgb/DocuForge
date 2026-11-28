@@ -21,14 +21,13 @@
   async function checkEngine() {
     try {
       const health = await api('/api/health');
-      $('engineStatus').textContent = 'محرك الإنتاج متصل';
-      document.querySelector('.status-dot').style.background = 'var(--cyan)';
+      $('engineStatus').innerHTML = '<i class="status-dot" style="background:var(--cyan)"></i>محرك الإنتاج متصل';
       $('engineNote').textContent = 'تم الاتصال بخادم الإنتاج. يمكنك إنشاء مشروع ومتابعة حالة التصدير هنا.';
       generate.disabled = false;
       generate.title = '';
       return health;
     } catch {
-      $('engineStatus').textContent = 'المحرك غير متصل';
+      $('engineStatus').innerHTML = '<i class="status-dot" style="background:var(--gold)"></i>المحرك غير متصل';
       $('engineNote').textContent = 'افتح محرك DocuForge أولاً على نفس الخادم ثم أعد تحميل هذه الصفحة.';
       generate.disabled = true;
       generate.title = 'محرك الإنتاج غير متصل';
