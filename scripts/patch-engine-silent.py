@@ -17,7 +17,7 @@ if "DOCUFORGE_SILENT_VIDEO" not in source:
         raise SystemExit("Unsupported upstream engine version: path import marker not found.")
     source = source.replace(
         import_line,
-        import_line + "\nimport { execFileSync } from 'node:child_process';",
+        import_line + "\nimport { execFileSync } from 'node:child_process';\nimport ffmpegPath from 'ffmpeg-static';",
         1,
     )
     marker = """    jobStore.set(jobId, {
@@ -30,7 +30,7 @@ if "DOCUFORGE_SILENT_VIDEO" not in source:
     if (process.env.DOCUFORGE_SILENT_VIDEO === 'true') {
         const silentPath = path.join(outputDir, finalVideo.replace(/\\.mp4$/i, '') + '_silent.mp4');
         try {
-            execFileSync(process.env.FFMPEG_PATH || 'ffmpeg', [
+            execFileSync(process.env.FFMPEG_PATH || ffmpegPath || 'ffmpeg', [
                 '-y', '-i', deliverablePath, '-map', '0:v:0', '-c:v', 'copy',
                 '-an', '-movflags', '+faststart', silentPath,
             ], { stdio: 'pipe' });
