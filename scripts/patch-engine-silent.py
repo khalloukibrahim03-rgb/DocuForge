@@ -41,7 +41,8 @@ if "DOCUFORGE_SILENT_VIDEO" not in source:
         if (!fs.existsSync(silentPath) || fs.statSync(silentPath).size === 0) {
             throw new Error('DocuForge silent MP4 was not created or is empty.');
         }
-        deliverablePath = silentPath;
+        fs.copyFileSync(silentPath, deliverablePath);
+        fs.unlinkSync(silentPath);
     }
 
     jobStore.set(jobId, {
