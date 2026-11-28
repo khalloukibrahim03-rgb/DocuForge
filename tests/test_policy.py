@@ -14,9 +14,11 @@ class DocuForgePolicyTests(unittest.TestCase):
     def test_music_is_disabled_by_runtime_scripts(self):
         bootstrap = (ROOT / "scripts/bootstrap-engine.sh").read_text(encoding="utf-8")
         runner = (ROOT / "scripts/run-documentary.sh").read_text(encoding="utf-8")
-        for script in (bootstrap, runner):
-            self.assertIn("MUSIC_ENABLED=false", script)
-            self.assertIn("AUTO_FREE_MUSIC=false", script)
+        self.assertIn("set_env MUSIC_ENABLED false", bootstrap)
+        self.assertIn("set_env AUTO_FREE_MUSIC false", bootstrap)
+        self.assertIn("MUSIC_ENABLED=false", runner)
+        self.assertIn("AUTO_FREE_MUSIC=false", runner)
+        self.assertIn("BACKGROUND_MUSIC=false", runner)
 
     def test_natural_sfx_and_arabic_subtitles_are_requested(self):
         cfg = json.loads((ROOT / "config/docuforge-job.json").read_text(encoding="utf-8"))
