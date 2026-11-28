@@ -1,4 +1,4 @@
-name: Validate DocuForge scaffold
+name: Validate DocuForge
 
 on:
   push:
@@ -17,6 +17,8 @@ jobs:
       - name: Validate shell scripts
         run: |
           bash -n scripts/bootstrap-engine.sh
+          bash -n scripts/install-engine.sh
+          bash -n scripts/doctor.sh
           bash -n scripts/run-documentary.sh
       - name: Validate JSON configuration
         run: |
@@ -26,3 +28,24 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Compile MP4 verifier
         run: python -m py_compile scripts/verify-mp4.py
+
+  upstream-engine-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - name: Fetch pinned upstream engine
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/itsPremkumar/Automated-Video-Generator.git engine
+          git -C engine fetch --depth 1 origin 68db464f03761ec7a2def2d722931dd636280ddb
+          git -C engine checkout --detach 68db464f03761ec7a2def2d722931dd636280ddb
+      - name: Install upstream dependencies
+        working-directory: engine
+        run: npm ci
+      - name: Typecheck upstream engine
+        working-directory: engine
+        run: npm run build
