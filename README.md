@@ -2,43 +2,61 @@
 
 **A documentary-first, self-hosted script-to-video studio.**
 
-DocuForge reuses the MIT-licensed [Automated Video Generator](https://github.com/itsPremkumar/Automated-Video-Generator) as its production engine instead of rebuilding media acquisition, narration, captions, and rendering from scratch.
+DocuForge uses the MIT-licensed [Automated Video Generator](https://github.com/itsPremkumar/Automated-Video-Generator) as its production engine rather than rebuilding media acquisition, narration, captions, and rendering from scratch.
 
 ## Product rules
 
-- Documentary / landscape (16:9) is the default output.
-- Background music is disabled. Never add instrumental beds.
-- Natural sound effects are allowed when explicitly enabled.
+- Documentary / landscape (16:9) is the default.
+- Background music and instrumental beds are disabled.
+- Natural sound effects are enabled as scene accents.
 - Prefer real footage from free sources with recorded source URLs and license metadata.
-- Generate narration and synchronized subtitles; Arabic subtitle output is a first-class target.
+- English narration with Arabic subtitles is the initial FACT workflow.
 - Never mark a render complete until a real MP4 exists and passes ffprobe checks.
 - No paid API is required by the baseline workflow; local compute, bandwidth, and storage are still required.
 
+## Setup
+
+Run from the repository root:
+
+```bash
+bash scripts/bootstrap-engine.sh
+cd engine
+npm install
+pip install -r requirements.txt
+cd ..
+```
+
+The bootstrap script downloads the upstream engine at pinned commit `68db464f03761ec7a2def2d722931dd636280ddb` and creates its local environment file with background music disabled.
+
+## Generate a documentary
+
+```bash
+bash scripts/run-documentary.sh "The hidden world beneath the ocean"
+```
+
+The job uses the settings in `config/docuforge-job.json`. Edit that file to change narration voice, subtitles, scene style, or media preferences. The default profile is 16:9 landscape, English narration, Arabic subtitle sidecar, burned captions, natural SFX, and no background music.
+
+## Verify the MP4
+
+After rendering, run:
+
+```bash
+python scripts/verify-mp4.py "path/to/output.mp4"
+```
+
+This checks that the file is a real MP4 with video and audio streams and a plausible duration. It does not replace a full visual, subtitle, or licensing review.
+
 ## Repository layout
 
-- `engine/` — upstream production engine, pinned as a Git submodule.
-- `config/docuforge.json` — DocuForge defaults and policy.
-- `docs/INTEGRATION.md` — integration decisions and next implementation steps.
+- `engine/` — downloaded upstream engine (created by the bootstrap script; not committed here).
+- `config/` — DocuForge documentary defaults.
+- `scripts/` — bootstrap, run, and output validation helpers.
+- `docs/` — integration notes and build status.
 
-## First-time setup
+## Current status
 
-```bash
-git clone --recurse-submodules https://github.com/khalloukibrahim03-rgb/DocuForge.git
-cd DocuForge
-```
+The integration scaffold and first runner are committed. A full runtime install, automated tests, and an end-to-end render with real footage have **not yet been executed**. See [BUILD_STATUS.md](docs/BUILD_STATUS.md).
 
-If you already cloned without submodules:
+## Licensing
 
-```bash
-git submodule update --init --recursive
-```
-
-Then follow the engine's current installation instructions in `engine/README.md`. The upstream engine currently documents Node.js/npm, Python dependencies, FFmpeg, and a local web portal.
-
-## Important status
-
-This is the initial integration baseline, not a finished application. The upstream engine is pinned to a specific commit so the build is reproducible. DocuForge-specific enforcement (music-off policy, documentary defaults, Arabic subtitle presets, and final-output verification) is being added in subsequent commits.
-
-## License
-
-DocuForge integration files are MIT-licensed. The engine is a separate upstream project under MIT; retain its original LICENSE and notices. Third-party footage, voice models, fonts, and sound effects keep their own licenses and attribution requirements.
+The upstream engine is MIT-licensed; its license and notices are downloaded with the engine. Third-party footage, voice models, fonts, and sound effects keep their own licenses and attribution requirements. Free download does not automatically mean unrestricted reuse.
