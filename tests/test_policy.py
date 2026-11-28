@@ -42,6 +42,19 @@ class DocuForgePolicyTests(unittest.TestCase):
         self.assertIn("/api/jobs", app)
         self.assertIn("backgroundMusic: ''", app)
         self.assertIn("musicVolume: 0", app)
+        self.assertIn("showText: false", app)
+        self.assertIn("exportCaptions: false", app)
+        self.assertNotIn("voice: 'en-US-GuyNeural'", app)
+
+    def test_silent_video_patch_is_installed_and_removes_audio(self):
+        installer = (ROOT / "scripts/install-engine.sh").read_text(encoding="utf-8")
+        patch = (ROOT / "scripts/patch-engine-silent.py").read_text(encoding="utf-8")
+        starter = (ROOT / "scripts/start-docuforge.sh").read_text(encoding="utf-8")
+        self.assertIn("patch-engine-silent.py", installer)
+        self.assertIn("DOCUFORGE_SILENT_VIDEO", patch)
+        self.assertIn("'-an'", patch)
+        self.assertIn("max(50000)", patch)
+        self.assertIn("DOCUFORGE_SILENT_VIDEO=true", starter)
 
     def test_studio_sync_script_copies_both_assets(self):
         sync = (ROOT / "scripts/sync-studio.sh").read_text(encoding="utf-8")
