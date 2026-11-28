@@ -1,34 +1,32 @@
 #!/usr/bin/env python3
-"""Patch the pinned upstream engine so DocuForge delivers video-only MP4 files."""
+"""Apply DocuForge's silent-MP4 and long-script compatibility patches."""
 from pathlib import Path
 import sys
 
 engine = Path(sys.argv[1] if len(sys.argv) > 1 else "engine")
-target = engine / "src" / "services" / "job.service.ts"
-if not target.is_file():
-    raise SystemExit(f"Engine job service not found: {target}")
+job_service = engine / "src" / "services" / "job.service.ts"
+contract = engine / "src" / "shared" / "contracts" / "job.contract.ts"
 
-source = target.read_text(encoding="utf-8")
-if "DOCUFORGE_SILENT_VIDEO" in source:
-    print("Silent-video patch already applied.")
-    raise SystemExit(0)
+if not job_service.is_file() or not contract.is_file():
+    raise SystemExit("Pinned engine source files were not found. Run bootstrap-engine.sh first.")
 
-import_line = "import * as path from 'path';"
-if import_line not in source:
-    raise SystemExit("Unsupported upstream engine version: path import marker not found.")
-source = source.replace(
-    import_line,
-    import_line + "\nimport { execFileSync } from 'node:child_process';",
-    1,
-)
-
-marker = """    jobStore.set(jobId, {
+source = job_service.read_text(encoding="utf-8")
+if "DOCUFORGE_SILENT_VIDEO" not in source:
+    import_line = "import * as path from 'path';"
+    if import_line not in source:
+        raise SystemExit("Unsupported upstream engine version: path import marker not found.")
+    source = source.replace(
+        import_line,
+        import_line + "\\nimport { execFileSync } from 'node:child_process';",
+        1,
+    )
+    marker = """    jobStore.set(jobId, {
         status: 'completed',
         phase: 'completed',
         progress: 100,
         message: 'Video ready for playback and download.',
         outputPath: path.join(outputDir, finalVideo),"""
-replacement = """    let deliverablePath = path.join(outputDir, finalVideo);
+    replacement = """    let deliverablePath = path.join(outputDir, finalVideo);
     if (process.env.DOCUFORGE_SILENT_VIDEO === 'true') {
         const silentPath = path.join(outputDir, finalVideo.replace(/\\.mp4$/i, '') + '_silent.mp4');
         try {
@@ -52,14 +50,13 @@ replacement = """    let deliverablePath = path.join(outputDir, finalVideo);
         progress: 100,
         message: 'Video ready for playback and download.',
         outputPath: deliverablePath,"""
+    if marker not in source:
+        raise SystemExit("Unsupported upstream engine version: completion marker not found.")
+    job_service.write_text(source.replace(marker, replacement, 1), encoding="utf-8")
+    print("Applied silent-MP4 delivery patch.")
+else:
+    print("Silent-MP4 delivery patch already present.")
 
-if marker not in source:
-    raise SystemExit("Unsupported upstream engine version: completion marker not found.")
-source = source.replace(marker, replacement, 1)
-target.write_text(source, encoding="utf-8")
-contract = engine / "src" / "shared" / "contracts" / "job.contract.ts"
-if not contract.is_file():
-    raise SystemExit(f"Engine job contract not found: {contract}")
 contract_source = contract.read_text(encoding="utf-8")
 old_limit = "script: z.string().trim().min(10).max(5000),"
 new_limit = "script: z.string().trim().min(10).max(50000),"
@@ -68,5 +65,5 @@ if new_limit not in contract_source:
         raise SystemExit("Unsupported upstream engine version: script length marker not found.")
     contract.write_text(contract_source.replace(old_limit, new_limit, 1), encoding="utf-8")
     print("Raised accepted script length to 50,000 characters.")
-
-print("Applied DocuForge silent-video output patch.")
+else:
+    print("Long-script limit already configured.")
